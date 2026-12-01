@@ -13,8 +13,10 @@ STACK_REPOS=(
 )
 
 # Personal gh identity store (see fish conf.d/30-integrations.fish). The install
-# flow runs outside the PWD-based switch, so point gh at it explicitly.
-export GH_CONFIG_DIR="${GH_CONFIG_DIR:-$HOME/.config/gh-scalvert}"
+# flow runs outside the PWD-based switch, so point gh at it explicitly. This
+# overrides any inherited GH_CONFIG_DIR (e.g. a shell that ran gh-work), which
+# would otherwise make the clones skip as "not authed".
+export GH_CONFIG_DIR="$HOME/.config/gh-scalvert"
 
 usage() {
   echo "usage: scripts/stack <install>" >&2
