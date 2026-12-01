@@ -1,7 +1,7 @@
 ---
 id: commit-message
 status: keep
-source: packages/nvim/lua/rwjblue/codecompanion/prompts/commit.lua
+source: canonical
 clients:
   - neovim-codecompanion
 ---

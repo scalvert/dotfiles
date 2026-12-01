@@ -187,7 +187,6 @@ link_macos_dotfiles() {
   # malformed file". Place real copies, then point iTerm at the folder.
   mkdir -p "$HOME/.config/iterm2"
   cp -f "$repo_root/packages/iterm2/com.googlecode.iterm2.plist" "$HOME/.config/iterm2/com.googlecode.iterm2.plist"
-  cp -f "$repo_root/packages/iterm2/Profiles.json" "$HOME/.config/iterm2/Profiles.json"
   if command -v defaults >/dev/null 2>&1; then
     defaults write com.googlecode.iterm2 PrefsCustomFolder -string "$HOME/.config/iterm2"
     defaults write com.googlecode.iterm2 LoadPrefsFromCustomFolder -bool true

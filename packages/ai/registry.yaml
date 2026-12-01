@@ -153,11 +153,11 @@ skills:
 prompts:
   codecompanion_commit:
     status: keep
-    source: packages/nvim/lua/rwjblue/codecompanion/prompts/commit.lua
+    source: canonical
     target: packages/ai/prompts/commit-message.md
   codecompanion_algorithms_interviewer:
     status: keep
-    source: packages/nvim/lua/rwjblue/codecompanion/prompts/algorithms_interviewer.lua
+    source: canonical
     target: packages/ai/prompts/algorithms-interviewer.md
   cursor_go_review:
     status: consolidate

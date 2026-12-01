@@ -4,7 +4,7 @@ This directory contains iTerm2 settings and profiles.
 
 ## Files
 
-- `Profiles.json` - iTerm2 profiles (Default, Visor, Light Visor, tmux)
+- (profiles live inside the plist)
 - `com.googlecode.iterm2.plist` - Full iTerm2 preferences
 
 ## Setup

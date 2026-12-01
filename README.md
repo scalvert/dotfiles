@@ -117,23 +117,6 @@ See [docs/modern-cli.md](docs/modern-cli.md) for complete reference.
 - **Hammerspoon** - macOS automation
 - **Alfred** - Snippets and workflows
 
-## Secrets Management
-
-Export secrets before migrating to a new machine:
-
-```bash
-mise run secrets:export
-# Creates: secrets-YYYYMMDD.tar.gpg
-```
-
-Import on new machine:
-
-```bash
-mise run secrets:import -- secrets-20260201.tar.gpg
-```
-
-See [packages/secrets/README.md](packages/secrets/README.md) for details.
-
 ## Configuration Files
 
 After installation, create `~/.config/fish/local.fish` for secrets:
@@ -189,13 +172,6 @@ Follow [these instructions](https://wezfurlong.org/wezterm/faq.html#how-do-i-ena
 1. Check symlink: `ls -la ~/.config/fish`
 2. Verify local.fish exists: `cat ~/.config/fish/local.fish`
 3. Reload: `exec fish`
-
-### GPG Agent Issues
-
-```bash
-gpgconf --kill gpg-agent
-gpgconf --launch gpg-agent
-```
 
 ## Credits & Inspiration
 

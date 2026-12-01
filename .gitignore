@@ -22,8 +22,6 @@ packages/ai/reviews/*.md
 packages/ai/skills/managed-lock.snapshot.tsv
 
 # Secrets exports (encrypted tarballs)
-secrets-*.tar.gpg
-*.secrets.tar.gpg
 
 # Local environment files
 .env

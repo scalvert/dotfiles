@@ -1,7 +1,7 @@
 ---
 id: algorithms-interviewer
 status: keep
-source: packages/nvim/lua/rwjblue/codecompanion/prompts/algorithms_interviewer.lua
+source: canonical
 clients:
   - neovim-codecompanion
 ---

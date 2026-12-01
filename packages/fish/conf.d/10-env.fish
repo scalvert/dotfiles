@@ -11,14 +11,6 @@ set -gx GOPATH $HOME/go
 # pnpm
 set -gx PNPM_HOME "$HOME/Library/pnpm"
 
-# .NET
-set -Ux DOTNET_ROOT /usr/local/share/dotnet
-
-# GPG
-set -gx GNUPGHOME ~/.gnupg
-set -gx PINENTRY_USER_DATA "USE_KEYCHAIN=true"
-set -gx GPG_TTY (tty)
-
 # Java (use java_home if available on macOS)
 switch (uname)
     case Darwin
