@@ -2,16 +2,8 @@
 # The base Brewfile covers everything common to all machines; this layers the
 # work development tools on top. Personal machines skip this file.
 
-# GPG Suite (GPG tooling / Keychain integration)
-cask "gpg-suite"
-# In-memory data store — server + tools
-cask "redis-stack"
-cask "redis-stack-server"
-cask "redis-stack-redisinsight"
-# OpenAPI diff / changelog tooling
-cask "openapi-changes"
-# .NET assembly browser and decompiler
-cask "ilspy"
+# Redis GUI (the redis-stack casks no longer exist; install a server with brew if needed)
+cask "redis-insight"
 # AWS Session Manager plugin for the AWS CLI
 cask "session-manager-plugin"
 # Secure tunnels to localhost

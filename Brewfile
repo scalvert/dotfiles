@@ -51,7 +51,6 @@ brew "git-lfs"
 # GNU implementation of the famous stream editor
 brew "gnu-sed"
 # GNU Pretty Good Privacy (PGP) package
-brew "gnupg"
 # Like cURL, but for gRPC
 brew "grpcurl"
 # Post-modern modal text editor
@@ -109,7 +108,7 @@ cask "discord"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
 # Set of tools to manage resources and applications hosted on Google Cloud
-cask "google-cloud-sdk"
+cask "gcloud-cli"
 # System monitoring app
 cask "istat-menus"
 # Terminal emulator as alternative to Apple's Terminal app
@@ -119,15 +118,15 @@ cask "font-fira-code-nerd-font"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
 # Get up and running with large language models locally
-cask "ollama"
+cask "ollama-app"
 # WebKit based web browser
 cask "orion"
 # Open-source code editor
 cask "visual-studio-code"
 # Agentic IDE powered by AI Flow paradigm
-cask "windsurf"
+cask "devin-desktop"
 # AI-first code editor
-cask "cursor"
+cask "grok-build-app"
 # OpenAI Codex
 cask "codex"
 # Claude Code. scripts/skills needs the claude CLI to install plugins.
