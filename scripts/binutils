@@ -26,6 +26,7 @@ clone_shared() {
 }
 
 build_shared() {
+  ensure_rust
   clone_shared
   cargo build --manifest-path "$shared_binutils_path/Cargo.toml"
 }
@@ -60,8 +61,6 @@ cache_shell_startup() {
 }
 
 install() {
-  ensure_rust
-  clone_shared
   build_shared
   build_repo_binutils
   build_local_packages
