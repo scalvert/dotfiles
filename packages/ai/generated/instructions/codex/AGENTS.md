@@ -85,11 +85,20 @@ Text that someone else will read must sound like me, not like a model.
   repo already does.
 - Write scripts in the repo's own language.
 
+### Language preferences
+
+My defaults for each language are in `~/.config/ai/instructions/languages/`, one
+file per language, for example `typescript.md`. Before you write code in a
+language, read its file if there is one. The defaults apply to new projects and
+to choices a repo has not made yet. An existing repo's tools and patterns come
+first.
+
 ## Working in repos
 
 - Make every change in its own git worktree:
-  `git worktree add .worktrees/<name> -b <branch> origin/main`. Other agents
-  work in the same checkouts at the same time.
+  `git worktree add .worktrees/<name> -b <branch> origin/main`. Use the repo's
+  default branch when it is not `main`. Other agents work in the same checkouts
+  at the same time.
 - Check the current branch and `git status` before you switch branches. Never
   discard changes you did not make.
 - Name branches for the change, for example `fix/stale-cache`. Do not add a tool
