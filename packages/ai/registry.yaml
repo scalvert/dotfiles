@@ -74,9 +74,11 @@ clients:
       - reusable prompt text
       - MCP server catalog
   opencode:
-    status: consolidate
+    status: keep
     config: ~/.config/opencode
-    notes: Duplicate Plannotator commands should be generated from shared command specs.
+    owns:
+      - provider and model configuration, kept local to each machine
+    notes: packages/opencode/opencode.jsonc is copied once as a starting point. Duplicate Plannotator commands should be generated from shared command specs.
   goose:
     status: archive
     config: ~/.config/goose

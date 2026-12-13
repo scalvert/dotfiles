@@ -172,6 +172,7 @@ link_macos_dotfiles() {
 
 copy_local_templates() {
   copy_dotfile "packages/git/gitconfig.local" "$HOME/.gitconfig.local"
+  copy_dotfile "packages/opencode/opencode.jsonc" "$HOME/.config/opencode/opencode.jsonc"
 }
 
 install() {

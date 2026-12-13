@@ -59,6 +59,8 @@ brew "tokei"
 brew "watchexec"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
+# OpenCode CLI, a coding agent that works with any model provider
+brew "opencode"
 # Mac App Store command-line interface
 brew "mas"
 # Command-line interface for 1Password
@@ -77,6 +79,8 @@ cask "obsidian"
 cask "codex"
 # Claude Code. scripts/skills needs the claude CLI to install plugins.
 cask "claude-code"
+# OpenCode desktop app. It shares one background service with the CLI.
+cask "opencode-desktop"
 # Prevents the Mac from sleeping
 cask "keepingyouawake"
 # Screenshot and screen-recording tool
