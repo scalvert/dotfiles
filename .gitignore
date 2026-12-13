@@ -1,17 +1,9 @@
 .cargo/
 target/
-packages/shells/dist/
-packages-dist/
-packages/binutils/config/local.config.lua
-local-packages/
 packages/nvim/lua/local_nvim
-packages/wezterm/local_config_overrides.lua
 !.lazy.lua
-/.task/
 /packages/mise/config.local.toml
 
-# this is unstable across machines
-/packages/hammerspoon/Spoons/EmmyLua.spoon/annotations/timestamps.json
 
 # Local fish config with secrets
 packages/fish/local.fish

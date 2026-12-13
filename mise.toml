@@ -54,22 +54,10 @@ run = "brew update && brew upgrade && mise run brew:update"
 description = "Remove unused Homebrew dependencies"
 run = "brew cleanup && brew autoremove"
 
-[tasks."binutils:install"]
-description = "Build binutils and set up symlinks"
-run = "./scripts/binutils install"
-
-[tasks."binutils:cache-shell-startup"]
-description = "Refresh generated shell startup cache"
-run = "./scripts/binutils cache-shell-startup"
-
 [tasks."dotfiles:install"]
 description = "Install dotfiles"
 run = "./scripts/dotfiles install"
 alias = "dot:install"
-
-[tasks."shell:update"]
-description = "Refresh shell startup and completion caches"
-run = "./scripts/dotfiles refresh-shell"
 
 [tasks."nvim:restore"]
 description = "Restore Neovim plugins from lazy-lock.json"
@@ -255,15 +243,3 @@ alias = "mise:up"
 [tasks."mise:outdated"]
 description = "List outdated mise-managed tools"
 run = "./scripts/mise-tools outdated"
-
-[tasks."migration:go-task:retire-check"]
-description = "Verify primary surfaces no longer depend on go-task"
-run = "./scripts/mise-migration go-task-retire-check"
-
-[tasks."migration:go-task:archive-compat:dry-run"]
-description = "Preview archiving legacy go-task compatibility files after bootstrap verification"
-run = "./scripts/mise-migration go-task-archive-compat"
-
-[tasks."migration:go-task:archive-compat"]
-description = "Archive legacy go-task compatibility files after bootstrap verification"
-run = "./scripts/mise-migration go-task-archive-compat --apply"

@@ -67,8 +67,6 @@ brew "jq"
 brew "libyaml"
 # Polyglot runtime manager (asdf rust clone)
 brew "mise"
-# Rust toolchain manager — binutils pins a toolchain via rust-toolchain.toml (needs rustup, not standalone rust)
-brew "rustup"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
 # Search tool like grep and The Silver Searcher
@@ -81,8 +79,6 @@ brew "starship"
 brew "tealdeer"
 # Command-line interface for running and interacting with Temporal Server and UI
 brew "temporal"
-# Terminal multiplexer
-brew "tmux"
 # Program that allows you to count code, quickly
 brew "tokei"
 # Execute commands when watched files change
@@ -91,8 +87,6 @@ brew "watchexec"
 brew "watchman"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
-# UNIX shell (command interpreter)
-brew "zsh"
 # A simple terminal UI for git commands, written in Go
 brew "lazygit"
 # Mac App Store command-line interface
@@ -101,32 +95,14 @@ brew "mas"
 cask "1password-cli"
 # Application launcher and productivity software
 cask "alfred"
-# Web browser focusing on privacy
-cask "brave-browser"
-# Voice and text chat software
-cask "discord"
-# Terminal emulator that uses platform-native UI and GPU acceleration
-cask "ghostty"
 # Set of tools to manage resources and applications hosted on Google Cloud
 cask "gcloud-cli"
-# System monitoring app
-cask "istat-menus"
 # Terminal emulator as alternative to Apple's Terminal app
 cask "iterm2"
 # Terminal font the iTerm profile uses (FiraCode Nerd Font); without it iTerm falls back to a default
 cask "font-fira-code-nerd-font"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
-# Get up and running with large language models locally
-cask "ollama-app"
-# WebKit based web browser
-cask "orion"
-# Open-source code editor
-cask "visual-studio-code"
-# Agentic IDE powered by AI Flow paradigm
-cask "devin-desktop"
-# AI-first code editor
-cask "grok-build-app"
 # OpenAI Codex
 cask "codex"
 # Claude Code. scripts/skills needs the claude CLI to install plugins.
@@ -135,22 +111,3 @@ cask "claude-code"
 cask "keepingyouawake"
 # Screenshot and screen-recording tool
 cask "cleanshot"
-vscode "charliermarsh.ruff"
-vscode "davidanson.vscode-markdownlint"
-vscode "dbaeumer.vscode-eslint"
-vscode "eamodio.gitlens"
-vscode "editorconfig.editorconfig"
-vscode "esbenp.prettier-vscode"
-vscode "github.copilot"
-vscode "github.copilot-chat"
-vscode "graphql.vscode-graphql"
-vscode "graphql.vscode-graphql-syntax"
-vscode "ms-python.debugpy"
-vscode "ms-python.python"
-vscode "ms-python.vscode-pylance"
-vscode "ms-toolsai.jupyter"
-vscode "ms-toolsai.jupyter-keymap"
-vscode "ms-toolsai.jupyter-renderers"
-vscode "ms-toolsai.vscode-jupyter-cell-tags"
-vscode "ms-toolsai.vscode-jupyter-slideshow"
-vscode "ms-vscode-remote.remote-containers"

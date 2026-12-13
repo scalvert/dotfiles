@@ -8,7 +8,7 @@ decisions:
   foundation:
     status: keep
     path: ~/workspace/personal/dotfiles
-    rationale: Existing dotfiles already provide bootstrap, package layout, Taskfile orchestration, Homebrew, mise, shell, editor, MCP, and Claude templates.
+    rationale: Existing dotfiles already provide bootstrap, package layout, mise task orchestration, Homebrew, mise, shell, editor, MCP, and Claude templates.
   source_of_truth:
     status: consolidate
     path: packages/ai
@@ -180,7 +180,7 @@ knowledge:
 
 lifecycle:
   keep:
-    - dotfiles Taskfile bootstrap
+    - dotfiles mise bootstrap
     - Homebrew Brewfile
     - mise runtime management
     - fish shell configuration

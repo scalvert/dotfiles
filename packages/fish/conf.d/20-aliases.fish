@@ -47,10 +47,6 @@ abbr -a gl 'git log --oneline'
 abbr -a gp 'git push'
 abbr -a gpl 'git pull'
 
-# Tmux
-abbr -a t tmux
-abbr -a ta 'tmux attach'
-abbr -a tl 'tmux list-sessions'
 
 # Task runner
 abbr -a mr 'mise run'
