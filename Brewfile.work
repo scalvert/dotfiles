@@ -10,5 +10,7 @@ cask "session-manager-plugin"
 cask "ngrok"
 # Native macOS HTTP debugging proxy
 cask "proxyman"
+# GitLab CLI (work code lives on a self-hosted GitLab)
+brew "glab"
 # Work 2FA (Mac App Store) — requires `brew "mas"` from the base Brewfile
 mas "Okta Verify", id: 490179405

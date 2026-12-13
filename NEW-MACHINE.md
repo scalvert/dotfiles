@@ -45,6 +45,8 @@ The Plannotator skills call the `plannotator` CLI, which has no Homebrew formula
 ```sh
 mise run brew:work              # redis-insight, Okta Verify, etc.
 $EDITOR ~/.gitconfig.local       # set your WORK name + email (ships as a placeholder)
+glab auth login --hostname <your-gitlab-host>   # work GitLab (browser login)
+mkdir -p ~/workspace/<employer>  # work repos go here; they use the work identity
 ```
 The personal identity under `~/workspace/personal` is automatic via `includeIf`.
 
