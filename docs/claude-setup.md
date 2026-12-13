@@ -52,7 +52,7 @@ cp packages/claude/settings.template.json ~/.claude/settings.json
 The template includes safe defaults for:
 - Package managers (npm, pnpm, cargo, pip)
 - Version control (git, gh)
-- Build tools (task, make, cmake, bazel)
+- Build tools (make)
 - Common CLI utilities
 
 ## MCP Servers

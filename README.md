@@ -101,7 +101,7 @@ See [docs/modern-cli.md](docs/modern-cli.md) for complete reference.
 
 ### Other Tools
 
-- **Git** - Delta for diffs, LFS, filter-repo
+- **Git** - Delta for diffs, LFS
 - **Alfred** - Snippets and workflows
 
 ## Configuration Files

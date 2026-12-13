@@ -41,9 +41,7 @@
       "Bash(env:*)",
       "Bash(export:*)",
       "Bash(source:*)",
-      "Bash(make:*)",
-      "Bash(cmake:*)",
-      "Bash(bazel:*)"
+      "Bash(make:*)"
     ],
     "deny": []
   },

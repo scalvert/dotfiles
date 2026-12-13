@@ -4,8 +4,6 @@ brew "asciinema"
 brew "ast-grep"
 # Improved shell history for zsh, bash, fish and nushell
 brew "atuin"
-# Tool for generating GNU Standards-compliant Makefiles
-brew "automake"
 # Clone of cat(1) with syntax highlighting and Git integration
 brew "bat"
 # A more intuitive version of du in rust
@@ -16,14 +14,8 @@ brew "duf"
 brew "procs"
 # Yet another cross-platform graphical process/system monitor
 brew "bottom"
-# User-friendly launcher for Bazel
-brew "bazelisk"
 # GNU internationalization (i18n) and localization (l10n) library
 brew "gettext"
-# Cross-platform make
-brew "cmake"
-# Cryptographic recipes and primitives for Python
-brew "cryptography", link: false
 # Get a file from an HTTP, HTTPS or FTP server
 brew "curl"
 # Modern diagram scripting language that turns text to diagrams
@@ -38,33 +30,17 @@ brew "fish"
 brew "fzf"
 # GitHub command-line tool
 brew "gh"
-# OpenType text shaping engine
-brew "harfbuzz"
 # Distributed revision control system
 brew "git"
 # Syntax-highlighting pager for git and diff output
 brew "git-delta"
-# Quickly rewrite git repository history
-brew "git-filter-repo"
 # Git extension for versioning large files
 brew "git-lfs"
-# GNU implementation of the famous stream editor
-brew "gnu-sed"
 # GNU Pretty Good Privacy (PGP) package
-# Like cURL, but for gRPC
-brew "grpcurl"
-# Post-modern modal text editor
-brew "helix"
 # Command-line benchmarking tool
 brew "hyperfine"
-# Generic library support script
-brew "libtool"
-# Tools and libraries to manipulate images in many formats
-brew "imagemagick"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
-# YAML Parser
-brew "libyaml"
 # Polyglot runtime manager (asdf rust clone)
 brew "mise"
 # Ambitious Vim-fork focused on extensibility and agility
@@ -77,18 +53,12 @@ brew "sd"
 brew "starship"
 # Very fast implementation of tldr in Rust
 brew "tealdeer"
-# Command-line interface for running and interacting with Temporal Server and UI
-brew "temporal"
 # Program that allows you to count code, quickly
 brew "tokei"
 # Execute commands when watched files change
 brew "watchexec"
-# Watch files and take action when they change
-brew "watchman"
 # Shell extension to navigate your filesystem faster
 brew "zoxide"
-# A simple terminal UI for git commands, written in Go
-brew "lazygit"
 # Mac App Store command-line interface
 brew "mas"
 # Command-line interface for 1Password
