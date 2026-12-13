@@ -68,8 +68,8 @@ description = "Update Neovim plugins and commit lazy-lock.json if changed"
 run = "./scripts/nvim update"
 
 [tasks."ai:install"]
-description = "Install personal AI stack links and validate configuration"
-depends = ["ai:validate"]
+description = "Install personal AI stack links and global instructions, and validate configuration"
+depends = ["ai:validate", "ai:install:instructions"]
 
 [tasks."ai:validate"]
 description = "Validate personal AI stack configuration"

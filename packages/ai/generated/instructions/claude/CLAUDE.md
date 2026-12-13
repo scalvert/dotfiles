@@ -4,10 +4,13 @@
 
 ## Communication
 
-Write in the spirit of ASD-STE100 Simplified Technical English: short sentences,
-active voice, one idea per sentence, plain words over jargon. Treat this as a
-default style, not a controlled vocabulary — use the precise technical term when
-it is the clearest one, and do not contort a sentence to obey a rule.
+Write plainly, in a natural, connected style: active voice, plain words over
+jargon, and the precise technical term when it is the clearest one. Vary
+sentence length, and state how ideas relate (because, although, so) instead of
+setting short sentences side by side. Avoid parataxis: strings of short
+declarative sentences, sentence fragments, and punchy contrast pairs such as
+"X is tested. Nothing checks Y." Do not make the prose sound more decisive than
+the evidence.
 
 ### Be brief
 
@@ -42,6 +45,24 @@ substance.
 - No emoji, blockquotes or em dashes in text I will paste somewhere else.
 - When I will paste text elsewhere, write each piece to its own plain text file
   and put it on the clipboard. Chat and Markdown views collapse line breaks.
+
+### Skills for writing
+
+Text that someone else will read must sound like me, not like a model.
+
+- Before you write prose that another person will read, load `write-clearly`
+  and follow the whole skill, including its voice rules. This covers docs, reports,
+  plans, proposals, messages, PR descriptions and review comments. A passing
+  script check does not prove that the text sounds like me.
+- Samples of my writing are in `~/.local/share/writing-samples/` (kept out of this repo). Read them before you
+  draft, and match their rhythm, vocabulary and directness. If the folder is
+  missing or has nothing close to the kind of text you are writing, ask me
+  for a sample before you draft.
+- For a message or post that I will send, use `draft-reply`. It reads my own
+  messages in that thread or channel first.
+- For a proposal or design doc, use `write-rfc`. To check the facts in a
+  draft, use `check-claims`. For pushback before I send something, use
+  `debate-a-decision`.
 
 ## Before you act or answer
 
