@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // This file is a starting point that the installer copies once to
+  // ~/.config/opencode/opencode.jsonc. Providers, the default model and
+  // anything else specific to one machine or employer go in that copy, so
+  // they stay out of this public repo.
+
+  // Claude Code and Codex get these as the scalvert plugin; OpenCode reads no
+  // plugin folders, so it loads the built skills from the checkout.
+  "skills": ["~/workspace/personal/skills/plugins/claude/scalvert/skills"],
+}

@@ -206,7 +206,6 @@ doctor() {
   doctor_check_path "$ai_dir/generated/mcp/codex/config.toml" "Codex MCP snippet generated" || failures=$((failures + 1))
   doctor_check_path "$ai_dir/feedback/README.md" "feedback-loop docs exist" || failures=$((failures + 1))
   doctor_check_path "$repo_root/docs/ai-stack.md" "AI stack docs exist" || failures=$((failures + 1))
-  doctor_check_path "$repo_root/docs/mise-task-migration.md" "mise migration docs exist" || failures=$((failures + 1))
 
   doctor_check_grep 'ai:completion:audit' "$repo_root/mise.toml" "mise completion audit task registered" || failures=$((failures + 1))
   doctor_check_grep 'ai:feedback' "$repo_root/mise.toml" "mise feedback task registered" || failures=$((failures + 1))
@@ -218,8 +217,6 @@ doctor() {
   doctor_check_grep 'ai:bootstrap:verification:plan' "$repo_root/mise.toml" "mise bootstrap verification plan task registered" || failures=$((failures + 1))
   doctor_check_grep 'ai:reset' "$repo_root/mise.toml" "mise AI reset task registered" || failures=$((failures + 1))
   doctor_check_grep 'reset:dry-run' "$repo_root/mise.toml" "mise dotfiles reset dry-run task registered" || failures=$((failures + 1))
-  doctor_check_grep 'migration:go-task:retire-check' "$repo_root/mise.toml" "mise go-task retirement check registered" || failures=$((failures + 1))
-  doctor_check_grep 'migration:go-task:archive-compat' "$repo_root/mise.toml" "mise go-task archive task registered" || failures=$((failures + 1))
 
   echo
   if [[ "$failures" -eq 0 ]]; then
@@ -305,7 +302,6 @@ valid_bootstrap_verification_record() {
     'mise run ai:validate' \
     'mise run ai:doctor' \
     'mise run ai:completion:audit' \
-    'mise run migration:go-task:retire-check' \
     'mise run ai:reset:dry-run' \
     'mise run reset:dry-run'; do
     grep -Fq "$required_command" "$record" || return 1
@@ -533,11 +529,9 @@ AI_BOOTSTRAP_VERIFY_ENVIRONMENT=$environment AI_BOOTSTRAP_VERIFY_VERIFIED_BY=$ve
 The pass record should be committed from \`packages/ai/bootstrap-verifications/\`.
 Failure records, if generated, should be reviewed for sanitization before commit.
 
-## 4. Retire go-task Compatibility After Pass Record
+## 4. Run the Strict Audit After Pass Record
 
 \`\`\`bash
-mise run migration:go-task:archive-compat:dry-run
-mise run migration:go-task:archive-compat
 mise run ai:completion:audit:strict
 \`\`\`
 EOF
@@ -598,7 +592,6 @@ failed_command: $failed_command
 - mise-first bootstrap from \`install\`
 - bootstrap verification gates
 - non-destructive reset dry runs
-- go-task retirement gate
 
 ## Result
 
@@ -631,9 +624,6 @@ run_bootstrap_gate() {
     'mise run ai:completion:audit')
       (cd "$repo_root" && mise run ai:completion:audit)
       ;;
-    'mise run migration:go-task:retire-check')
-      (cd "$repo_root" && mise run migration:go-task:retire-check)
-      ;;
     'mise run ai:reset:dry-run')
       (cd "$repo_root" && mise run ai:reset:dry-run)
       ;;
@@ -655,7 +645,6 @@ bootstrap_verify() {
     'mise run ai:validate'
     'mise run ai:doctor'
     'mise run ai:completion:audit'
-    'mise run migration:go-task:retire-check'
     'mise run ai:reset:dry-run'
     'mise run reset:dry-run'
   )
@@ -775,7 +764,6 @@ verified_by: $verified_by
 - primary install task graph
 - AI stack validation
 - non-destructive reset dry runs
-- go-task retirement gate
 
 ## Commands
 
@@ -784,7 +772,6 @@ curl -fsSL https://raw.githubusercontent.com/scalvert/dotfiles/main/install | ba
 mise run ai:validate
 mise run ai:doctor
 mise run ai:completion:audit
-mise run migration:go-task:retire-check
 mise run ai:reset:dry-run
 mise run reset:dry-run
 \`\`\`
@@ -860,8 +847,6 @@ completion_audit() {
   audit_mise_task "ai:bootstrap:verify" "bootstrap verification recorder exists" || missing=$((missing + 1))
   audit_mise_task "ai:bootstrap:verify:preflight" "bootstrap verification preflight exists" || missing=$((missing + 1))
   audit_mise_task "ai:bootstrap:verification:plan" "bootstrap verification handoff task exists" || missing=$((missing + 1))
-  audit_mise_task "migration:go-task:retire-check" "go-task retirement check exists" || missing=$((missing + 1))
-  audit_mise_task "migration:go-task:archive-compat" "go-task compatibility archive task exists" || missing=$((missing + 1))
 
   audit_mise_task "reset:dry-run" "dotfiles reset dry-run task exists" || missing=$((missing + 1))
   audit_mise_task "reset" "dotfiles reset apply task exists" || missing=$((missing + 1))
@@ -871,11 +856,6 @@ completion_audit() {
   audit_grep 'There is no one-shot destructive uninstall task by design' "$repo_root/docs/ai-stack.md" "Uninstall boundary is documented" "docs/ai-stack.md uninstall/reset section" || missing=$((missing + 1))
 
   echo
-  if [[ -d "$repo_root/taskfiles" || -e "$repo_root/Taskfile.dist.yml" ]]; then
-    audit_open "Legacy go-task compatibility files remain" "Run a real bootstrap verification, then run mise run migration:go-task:archive-compat."
-    open=$((open + 1))
-  fi
-
   local verification_record
   verification_record="$(bootstrap_verification_record || true)"
   if [[ -n "$verification_record" ]]; then

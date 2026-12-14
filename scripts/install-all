@@ -7,7 +7,6 @@ set -uo pipefail
 phases=(
   system:install
   shell:set-default
-  binutils:install
   dotfiles:install
   ai:install
   stack:install

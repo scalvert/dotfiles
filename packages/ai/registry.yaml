@@ -8,7 +8,7 @@ decisions:
   foundation:
     status: keep
     path: ~/workspace/personal/dotfiles
-    rationale: Existing dotfiles already provide bootstrap, package layout, Taskfile orchestration, Homebrew, mise, shell, editor, MCP, and Claude templates.
+    rationale: Existing dotfiles already provide bootstrap, package layout, mise task orchestration, Homebrew, mise, shell, editor, MCP, and Claude templates.
   source_of_truth:
     status: consolidate
     path: packages/ai
@@ -74,9 +74,11 @@ clients:
       - reusable prompt text
       - MCP server catalog
   opencode:
-    status: consolidate
+    status: keep
     config: ~/.config/opencode
-    notes: Duplicate Plannotator commands should be generated from shared command specs.
+    owns:
+      - provider and model configuration, kept local to each machine
+    notes: packages/opencode/opencode.jsonc is copied once as a starting point. Duplicate Plannotator commands should be generated from shared command specs.
   goose:
     status: archive
     config: ~/.config/goose
@@ -153,11 +155,11 @@ skills:
 prompts:
   codecompanion_commit:
     status: keep
-    source: packages/nvim/lua/rwjblue/codecompanion/prompts/commit.lua
+    source: canonical
     target: packages/ai/prompts/commit-message.md
   codecompanion_algorithms_interviewer:
     status: keep
-    source: packages/nvim/lua/rwjblue/codecompanion/prompts/algorithms_interviewer.lua
+    source: canonical
     target: packages/ai/prompts/algorithms-interviewer.md
   cursor_go_review:
     status: consolidate
@@ -180,7 +182,7 @@ knowledge:
 
 lifecycle:
   keep:
-    - dotfiles Taskfile bootstrap
+    - dotfiles mise bootstrap
     - Homebrew Brewfile
     - mise runtime management
     - fish shell configuration

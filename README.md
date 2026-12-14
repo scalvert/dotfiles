@@ -49,7 +49,7 @@ FORCE=true ./install
 
 ## Available Tasks
 
-Native mise tasks are the preferred task interface. See [Mise Task Migration](docs/mise-task-migration.md).
+Native mise tasks are the task interface.
 
 ```console
 mise tasks ls --local
@@ -61,14 +61,7 @@ mise run ai:doctor
 mise run ai:completion:audit
 mise run ai:feedback
 mise run ai:report
-mise run migration:go-task:retire-check
-mise run migration:go-task:archive-compat:dry-run
 ```
-
-The legacy go-task graph is no longer a preferred interface. `Taskfile.dist.yml`
-and `taskfiles/` remain only as temporary compatibility until a fresh bootstrap
-verification record exists, then `mise run migration:go-task:archive-compat`
-archives them under `archive/go-task/compatibility/`.
 
 ## What's Included
 
@@ -78,8 +71,6 @@ archives them under `archive/go-task/compatibility/`.
   - Pure prompt theme
   - Organized conf.d structure
   - Modern CLI tool aliases
-- **Zsh** - Fallback configuration
-- **Bash** - Basic configuration
 
 ### Modern CLI Tools
 
@@ -99,8 +90,6 @@ See [docs/modern-cli.md](docs/modern-cli.md) for complete reference.
 
 ### Terminal Emulators
 
-- **Ghostty** - Fast, GPU-accelerated
-- **WezTerm** - Cross-platform, configurable
 - **iTerm2** - Feature-rich (macOS)
 
 ### Editor
@@ -112,27 +101,8 @@ See [docs/modern-cli.md](docs/modern-cli.md) for complete reference.
 
 ### Other Tools
 
-- **Git** - Delta for diffs, LFS, filter-repo
-- **tmux** - Terminal multiplexer
-- **Hammerspoon** - macOS automation
+- **Git** - Delta for diffs, LFS
 - **Alfred** - Snippets and workflows
-
-## Secrets Management
-
-Export secrets before migrating to a new machine:
-
-```bash
-mise run secrets:export
-# Creates: secrets-YYYYMMDD.tar.gpg
-```
-
-Import on new machine:
-
-```bash
-mise run secrets:import -- secrets-20260201.tar.gpg
-```
-
-See [packages/secrets/README.md](packages/secrets/README.md) for details.
 
 ## Configuration Files
 
@@ -159,8 +129,6 @@ set -gx GITHUB_TOKEN "ghp_..."
 ├── Brewfile                # Homebrew packages
 ├── mise.toml               # Primary task runner config
 ├── scripts/                # Script-backed mise task implementations
-├── Taskfile.dist.yml       # Temporary legacy go-task compatibility config
-├── taskfiles/              # Temporary legacy task definitions during migration
 ├── packages/               # Configuration packages
 │   ├── fish/               # Fish shell config
 │   │   ├── config.fish
@@ -169,7 +137,6 @@ set -gx GITHUB_TOKEN "ghp_..."
 │   │   └── completions/    # Custom completions
 │   ├── nvim/               # Neovim config
 │   ├── git/                # Git config
-│   ├── tmux/               # tmux config
 │   ├── iterm2/             # iTerm2 profiles
 │   ├── secrets/            # Export/import scripts
 │   ├── claude/             # Claude Code templates
@@ -189,13 +156,6 @@ Follow [these instructions](https://wezfurlong.org/wezterm/faq.html#how-do-i-ena
 1. Check symlink: `ls -la ~/.config/fish`
 2. Verify local.fish exists: `cat ~/.config/fish/local.fish`
 3. Reload: `exec fish`
-
-### GPG Agent Issues
-
-```bash
-gpgconf --kill gpg-agent
-gpgconf --launch gpg-agent
-```
 
 ## Credits & Inspiration
 

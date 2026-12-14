@@ -41,10 +41,6 @@ if set -q PNPM_HOME
     __add_to_path $PNPM_HOME
 end
 
-# .NET
-__add_to_path /usr/local/share/dotnet
-__add_to_path /opt/homebrew/share/dotnet
-
 # Java
 if set -q JAVA_HOME
     __add_to_path $JAVA_HOME/bin

@@ -37,11 +37,6 @@ if test -f $gcloud_path
     source $gcloud_path
 end
 
-# GPG Agent
-if command -v gpgconf >/dev/null
-    gpgconf --launch gpg-agent 2>/dev/null
-end
-
 # fzf key bindings (if available)
 if command -v fzf >/dev/null
     fzf --fish | source 2>/dev/null

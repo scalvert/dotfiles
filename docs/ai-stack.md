@@ -4,7 +4,7 @@ This document describes the target architecture for a unified, reproducible pers
 
 ## Decision
 
-Keep `scalvert/dotfiles` as the foundation. A new repository would duplicate the existing bootstrap, Taskfile, Homebrew, mise, shell, editor, and package structure. The problem is fragmentation above that foundation, not the foundation itself.
+Keep `scalvert/dotfiles` as the foundation. A new repository would duplicate the existing bootstrap, Homebrew, mise, shell, editor, and package structure. The problem is fragmentation above that foundation, not the foundation itself.
 
 Add `packages/ai` as the canonical layer for durable AI configuration:
 
@@ -187,7 +187,7 @@ mise run ai:install:commands:dry-run
 mise run ai:reset:commands:dry-run
 ```
 
-The bootstrap path uses mise. The old go-task task graph remains as a temporary compatibility layer while parity is verified.
+The bootstrap path uses mise.
 Use `mise run ai:completion:audit` to inspect goal coverage. Use `mise run ai:completion:audit:strict` only when you expect the full consolidation goal, including fresh-machine verification, to be complete.
 Record real fresh-machine bootstrap evidence after testing:
 
@@ -313,6 +313,5 @@ Private HTTP MCP servers, OAuth headers, company URLs, and project-specific MCP 
 ## Next Increments
 
 1. Run and record a sanitized fresh-machine bootstrap/reset verification under `packages/ai/bootstrap-verifications/`.
-2. Remove or archive remaining go-task compatibility files after that verification.
-3. Apply reviewed command shims and archive superseded manual Plannotator shims.
-4. Promote reusable prompt text from client-specific wrappers into `packages/ai/prompts`.
+2. Apply reviewed command shims and archive superseded manual Plannotator shims.
+3. Promote reusable prompt text from client-specific wrappers into `packages/ai/prompts`.

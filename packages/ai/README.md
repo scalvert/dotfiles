@@ -70,6 +70,10 @@ mise run ai:check:instructions          # exit 1 on drift
 Installs back up the files they replace under
 `${XDG_STATE_HOME:-~/.local/state}/ai-stack/backups/instructions/`.
 
+Language defaults live in `instructions/languages/`, one file per language. The
+global instructions tell an agent to read the file for a language before it
+writes code in it. See `instructions/languages/README.md` to add one.
+
 ## Completion Audit
 
 Run the ongoing goal audit:

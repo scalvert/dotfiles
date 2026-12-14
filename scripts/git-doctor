@@ -8,9 +8,9 @@ fail=0
 warn() { echo "git:doctor WARN  $*" >&2; fail=1; }
 ok()   { echo "git:doctor ok    $*"; }
 
-# 1. .gitconfig.local must not still be the upstream (rwjblue) placeholder.
+# 1. .gitconfig.local must not still be the placeholder.
 if grep -qE 'Robert Jackson|your\.work\.email@here\.com' "$HOME/.gitconfig.local" 2>/dev/null; then
-  warn ".gitconfig.local still holds the upstream placeholder identity — set your work name/email there"
+  warn ".gitconfig.local still holds the placeholder identity — set your work name/email there"
 else
   ok ".gitconfig.local identity is customized"
 fi

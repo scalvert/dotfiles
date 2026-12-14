@@ -13,7 +13,7 @@
 			<key>text</key>
 			<string>GitHub Stars</string>
 			<key>url</key>
-			<string>https://github.com/rwjblue?page=1&amp;tab=stars&amp;utf8=✓&amp;q={query}</string>
+			<string>https://github.com/scalvert?page=1&amp;tab=stars&amp;utf8=✓&amp;q={query}</string>
 		</dict>
 		<key>E2A2BBEB-3C1F-440D-B4A0-63EFC79640FE</key>
 		<dict>
