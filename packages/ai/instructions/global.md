@@ -7,8 +7,11 @@ jargon, and the precise technical term when it is the clearest one. Vary
 sentence length, and state how ideas relate (because, although, so) instead of
 setting short sentences side by side. Avoid parataxis: strings of short
 declarative sentences, sentence fragments, and punchy contrast pairs such as
-"X is tested. Nothing checks Y." Do not make the prose sound more decisive than
-the evidence.
+"X is tested. Nothing checks Y." Never use vague shorthand or invented
+hyphenated labels (such as "baseline-backed enforcement") when a plain verb
+phrase explains what the system does, and do not open with defensive negations
+("This is not broken") or pad lists to look balanced. Do not make the prose
+sound more decisive than the evidence.
 
 ### Be brief
 
@@ -68,7 +71,10 @@ Text that someone else will read must sound like me, not like a model.
   action in that message. A request to review or prepare something is not a
   request to ship it.
 - Stay inside the goal I gave. An example I give shows what I mean. It is not a
-  specification, so do not copy its details as requirements.
+  specification, so do not copy its details as requirements or promote that
+  single example into a headline or topline metric. Measure the broader pattern
+  first, state the class of problem at the top, and keep single instances as
+  supporting examples.
 - Look it up before you answer. Read the code, the docs or the data. Do not
   guess. Say "I could not verify this" when you could not.
 
