@@ -9,11 +9,13 @@
       "marketplaces": [
         "anthropics/claude-plugins-official",
         "https://github.com/scalvert/skills",
-        "google/elephant-goldfish-model"
+        "google/elephant-goldfish-model",
+        "https://github.com/scalvert/dotfiles"
       ],
       "install": [
         "scalvert@scalvert",
         "egm@egm",
+        "agent-state@scalvert-dotfiles",
         "chrome-devtools-mcp@claude-plugins-official",
         "claude-code-setup@claude-plugins-official",
         "code-review@claude-plugins-official",

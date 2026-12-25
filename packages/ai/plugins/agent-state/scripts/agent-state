@@ -1,17 +1,14 @@
 #!/usr/bin/env bash
 # Reports the live state of the repository an agent session works in, from git
 # and GitHub, so the agent reasons from current facts instead of a stale
-# conversation summary. Claude Code runs it as hooks:
+# conversation summary. The plugin's hooks run it:
 #
 #   agent-state session-start   SessionStart: prints the report into context.
 #   agent-state stop            Stop: blocks the end of a turn once for each
 #                               failure that appeared since the agent last saw
-#                               the state (failing CI on your PRs or the
-#                               default branch, a new needs-human issue, a
-#                               background job that ended).
-#   agent-state record-job      PostToolUse: records background commands the
-#                               agent starts, so later reports can say whether
-#                               they are still running.
+#                               the state (failing CI or a conflict on your
+#                               PRs, failing CI on the default branch, a new
+#                               needs-human or blocked issue).
 #   agent-state report [DIR]    Prints the report for DIR (default: cwd).
 #
 # Hooks read the event JSON on stdin. Every hook exits 0 on internal errors,
@@ -45,55 +42,6 @@ github_slug() {
   fi
 }
 
-# A command line with env assignments, `env`, `cd X &&` and bare `--` removed,
-# which is how it appears in ps once npm and friends set their process titles.
-normalize_command() {
-  local cmd="$1"
-  cmd="${cmd#*&& }"
-  # shellcheck disable=SC2001
-  cmd="$(sed -E 's/^(env[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*//' <<<"$cmd")"
-  awk '{ out = ""; for (i = 1; i <= NF; i++) if ($i != "--") out = out (out ? " " : "") $i; print out }' <<<"$cmd"
-}
-
-# Prints the PID of the process running the normalized command. A process
-# whose command line starts with it wins, because a substring also matches
-# any shell or tool that merely mentions the command in its arguments. The
-# substring match remains for commands that run inside a wrapper shell.
-find_pid() {
-  local needle
-  needle="$(normalize_command "$1")"
-  [[ -n "$needle" ]] || return 0
-  ps -axo pid=,command= | awk -v needle="$needle" -v self="$$" '
-    {
-      pid = $1; line = ""
-      for (i = 2; i <= NF; i++) if ($i != "--") line = line (line ? " " : "") $i
-      if (pid == self || line ~ /agent-state/ || line ~ /needle=/) next
-      if (index(line, needle) == 1) prefix = pid
-      else if (index(line, needle) > 0) inner = pid
-    }
-    END { if (prefix) print prefix; else if (inner) print inner }'
-}
-
-jobs_json() {
-  local sid="${1:-}" file
-  [[ -n "$sid" ]] || { echo '[]'; return; }
-  file="$state_root/sessions/$sid/jobs.jsonl"
-  [[ -s "$file" ]] || { echo '[]'; return; }
-  local out='[]' job pid alive
-  while IFS= read -r job; do
-    pid="$(jq -r '.pid // empty' <<<"$job")"
-    alive=false
-    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
-      alive=true
-    elif [[ -z "$pid" ]]; then
-      pid="$(find_pid "$(jq -r .command <<<"$job")")"
-      [[ -n "$pid" ]] && alive=true
-    fi
-    out="$(jq -c --argjson job "$job" --argjson alive "$alive" '. + [$job + {alive: $alive}]' <<<"$out")"
-  done <"$file"
-  echo "$out"
-}
-
 github_json() {
   local dir="$1" slug="$2"
   local query='query($owner:String!,$name:String!,$q:String!){
@@ -114,7 +62,7 @@ github_json() {
 
 # Prints one JSON object with everything the report and the stop check need.
 snapshot() {
-  local dir="$1" sid="${2:-}"
+  local dir="$1"
   local top branch dirty slug gh='null' contains='null' default_sha
   top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" || { echo 'null'; return; }
   branch="$(git -C "$top" symbolic-ref --quiet --short HEAD 2>/dev/null || echo "detached at $(git -C "$top" rev-parse --short HEAD)")"
@@ -133,8 +81,7 @@ snapshot() {
     fi
   fi
   jq -n --arg top "$top" --arg branch "$branch" --argjson dirty "$dirty" \
-    --arg slug "$slug" --argjson gh "$gh" --argjson contains "$contains" \
-    --argjson jobs "$(jobs_json "$sid")" '
+    --arg slug "$slug" --argjson gh "$gh" --argjson contains "$contains" '
     ($gh.data // null) as $d
     | {
         top: $top, branch: $branch, dirty: $dirty, slug: $slug,
@@ -152,8 +99,7 @@ snapshot() {
         }] else [] end),
         blocked: (if $d then [$d.repository.issues.nodes[] | {
           number, title, labels: [.labels.nodes[].name]
-        }] else [] end),
-        jobs: $jobs
+        }] else [] end)
       }'
 }
 
@@ -175,11 +121,7 @@ render() {
        else "- Issues waiting on a person:", (.blocked[] | "  - #\(.number) \(.title) [\(.labels | join(", "))]")
        end)
      elif .slug == "" then "- No github.com remote, so no pull request or issue state."
-     else "- GitHub state unavailable (gh failed); do not assume pull requests or CI are fine." end),
-    (if (.jobs | length) == 0 then empty
-     else "- Background jobs started in this session:", (.jobs[] |
-       "  - \(.label): \(if .alive then "running (pid \(.pid // "?"))" else "NOT running; read its output before saying anything about it" end). Started \(.started). Command: \(.command)")
-     end)
+     else "- GitHub state unavailable (gh failed); do not assume pull requests or CI are fine." end)
     end'
 }
 
@@ -192,8 +134,7 @@ facts() {
     (if .default and (.default.ci | failing) then "default-ci-failing \(.default.sha)" else empty end),
     (.prs[] | select(.ci | failing) | "pr-ci-failing #\(.number) \(.sha)"),
     (.prs[] | select(.mergeable == "CONFLICTING") | "pr-conflicting #\(.number) \(.sha)"),
-    (.blocked[] | "issue-blocked #\(.number)"),
-    (.jobs[] | select(.alive | not) | "job-ended \(.id)")
+    (.blocked[] | "issue-blocked #\(.number)")
     end'
 }
 
@@ -203,7 +144,7 @@ read_event() {
 
 cmd_report() {
   local dir="${1:-$PWD}"
-  snapshot "$dir" "${AGENT_STATE_SESSION:-}" | render
+  snapshot "$dir" | render
 }
 
 cmd_session_start() {
@@ -211,7 +152,7 @@ cmd_session_start() {
   event="$(read_event)"
   sid="$(jq -r '.session_id // empty' <<<"$event")"
   cwd="$(jq -r '.cwd // empty' <<<"$event")"
-  snap="$(snapshot "${cwd:-$PWD}" "$sid")"
+  snap="$(snapshot "${cwd:-$PWD}")"
   [[ "$snap" != "null" ]] || return 0
   if [[ -n "$sid" ]]; then
     dir="$(session_dir "$sid")"
@@ -227,7 +168,7 @@ cmd_stop() {
   sid="$(jq -r '.session_id // empty' <<<"$event")"
   cwd="$(jq -r '.cwd // empty' <<<"$event")"
   [[ -n "$sid" ]] || return 0
-  snap="$(snapshot "${cwd:-$PWD}" "$sid")"
+  snap="$(snapshot "${cwd:-$PWD}")"
   [[ "$snap" != "null" ]] || return 0
   dir="$(session_dir "$sid")"
   touch "$dir/seen"
@@ -240,39 +181,9 @@ cmd_stop() {
     echo
     render <<<"$snap"
     echo
-    echo "Check each new item against its source (the PR checks, the issue, the job's output). Then fix it or tell the user plainly what it is and what it means for the work. Do not report the work as done or on track while one of these is unexplained."
+    echo "Check each new item against its source (the PR checks or the issue). Then fix it or tell the user plainly what it is and what it means for the work. Do not report the work as done or on track while one of these is unexplained."
   )"
   jq -n --arg reason "$reason" '{decision: "block", reason: $reason}'
-}
-
-cmd_record_job() {
-  local event sid tool cmd label pid dir id
-  event="$(read_event)"
-  sid="$(jq -r '.session_id // empty' <<<"$event")"
-  tool="$(jq -r '.tool_name // empty' <<<"$event")"
-  [[ -n "$sid" ]] || return 0
-  case "$tool" in
-    Bash)
-      [[ "$(jq -r '.tool_input.run_in_background // false' <<<"$event")" == "true" ]] || return 0
-      cmd="$(jq -r '.tool_input.command // empty' <<<"$event")"
-      label="$(jq -r '.tool_input.description // "background command"' <<<"$event")"
-      ;;
-    mcp__terminal__run_in_terminal)
-      cmd="$(jq -r '.tool_input.command // empty' <<<"$event")"
-      label="terminal tab $(jq -r '(.tool_response | tostring | capture("tab_id\\W*(?<t>\\w+)").t) // .tool_input.title // "?"' <<<"$event" 2>/dev/null || echo '?')"
-      ;;
-    *) return 0 ;;
-  esac
-  [[ -n "$cmd" ]] || return 0
-  # Give the process a moment to exec so its title is final.
-  sleep 1
-  pid="$(find_pid "$cmd")"
-  dir="$(session_dir "$sid")"
-  id="$(date +%s)-$RANDOM"
-  jq -nc --arg id "$id" --arg label "$label" --arg command "$cmd" \
-    --arg pid "$pid" --arg started "$(date '+%Y-%m-%d %H:%M')" \
-    '{id: $id, label: $label, command: $command, started: $started, pid: (if $pid == "" then null else $pid end)}' \
-    >>"$dir/jobs.jsonl"
 }
 
 main() {
@@ -282,8 +193,7 @@ main() {
     report) cmd_report "$@" ;;
     session-start) cmd_session_start ;;
     stop) cmd_stop ;;
-    record-job) cmd_record_job ;;
-    *) echo "usage: agent-state <report [dir]|session-start|stop|record-job>" >&2; return 2 ;;
+    *) echo "usage: agent-state <report [dir]|session-start|stop>" >&2; return 2 ;;
   esac
 }
 

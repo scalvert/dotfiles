@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Tests for packages/ai/hooks/agent-state and the ai-stack hook installer.
-# Each case uses a temporary git repository, state directory and Claude home,
-# and a stub gh that prints a canned GraphQL response, so nothing real is read
-# or written and no network call is made.
+# Tests for the agent-state plugin's hook script and its hooks.json. Each case
+# uses a temporary git repository and state directory, and a stub gh that
+# prints a canned GraphQL response, so nothing real is read or written and no
+# network call is made.
 #
-#   packages/ai/hooks/agent-state.test.sh
+#   packages/ai/plugins/agent-state/scripts/agent-state.test.sh
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-repo_root="$(cd "$here/../../.." && pwd)"
+plugin_root="$(cd "$here/.." && pwd)"
 hook="$here/agent-state"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -112,36 +112,12 @@ unset GH_RESPONSE
 out="$(event s2 | "$hook" stop)"
 expect_empty "$out" "stop without gh"
 
-# Only background commands are recorded as jobs, and a job that ends blocks
-# the next stop.
-respond SUCCESS SUCCESS aaa1111 false
-event s3 '{tool_name: "Bash", tool_input: {command: "ls"}}' | "$hook" record-job
-[[ ! -s "$AGENT_STATE_DIR/sessions/s3/jobs.jsonl" ]] || fail "foreground Bash is not a job"
-sleep 437 &
-sleeper=$!
-event s3 '{tool_name: "mcp__terminal__run_in_terminal", tool_input: {command: "env A=1 sleep -- 437"}, tool_response: [{type: "text", text: "{\"tab_id\":\"c4\"}"}]}' |
-  "$hook" record-job
-[[ "$(jq -r .pid "$AGENT_STATE_DIR/sessions/s3/jobs.jsonl")" == "$sleeper" ]] || fail "record-job finds the job's pid"
-out="$(event s3 '{source: "startup"}' | "$hook" session-start)"
-expect_contains "$out" "terminal tab c4: running (pid $sleeper)" "report shows a live job"
-kill "$sleeper"
-wait "$sleeper" 2>/dev/null || true
-out="$(event s3 | "$hook" stop)"
-expect_contains "$(jq -r .reason <<<"$out")" "job-ended" "stop on an ended job"
-
-# The installer replaces only its own entries and keeps every other hook.
-export CLAUDE_CONFIG_DIR="$work/claude" XDG_STATE_HOME="$work/xdg"
-mkdir -p "$CLAUDE_CONFIG_DIR"
-echo '{"model": "x", "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "other-hook"}]}]}}' >"$CLAUDE_CONFIG_DIR/settings.json"
-"$repo_root/scripts/ai-stack" install-hooks --apply >/dev/null
-"$repo_root/scripts/ai-stack" install-hooks --apply >/dev/null
-settings="$CLAUDE_CONFIG_DIR/settings.json"
-[[ -x "$CLAUDE_CONFIG_DIR/hooks/agent-state" ]] || fail "installer copies the hook"
-[[ "$(jq -r .model "$settings")" == "x" ]] || fail "installer keeps other settings"
-[[ "$(jq '[.hooks.Stop[].hooks[].command] | length' "$settings")" == 2 ]] || fail "installer is idempotent and keeps other Stop hooks"
-jq -e --arg c "$CLAUDE_CONFIG_DIR/hooks/agent-state stop" 'any(.hooks.Stop[].hooks[]; .command == $c)' "$settings" >/dev/null ||
-  fail "installer points Stop at the installed hook"
-"$repo_root/scripts/ai-stack" diff-hooks --check >/dev/null || fail "diff-hooks --check passes after install"
+# Every hook command runs a script that exists in the plugin.
+while IFS= read -r command; do
+  script="${command#\"\$\{CLAUDE_PLUGIN_ROOT\}}"
+  script="${script%%\"*}"
+  [[ -x "$plugin_root$script" ]] || fail "hooks.json runs a missing script: $command"
+done < <(jq -r '.hooks[][].hooks[].command' "$plugin_root/hooks/hooks.json")
 
 if ((failures > 0)); then
   echo "$failures failure(s)" >&2
