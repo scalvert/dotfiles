@@ -1,0 +1,205 @@
+#!/usr/bin/env bash
+# Reports the live state of the repository an agent session works in, from git
+# and GitHub, so the agent reasons from current facts instead of a stale
+# conversation summary. The plugin's hooks run it:
+#
+#   agent-state session-start   SessionStart: prints the report into context.
+#   agent-state stop            Stop: blocks the end of a turn once for each
+#                               failure that appeared since the agent last saw
+#                               the state (failing CI or a conflict on your
+#                               PRs, failing CI on the default branch, a new
+#                               needs-human or blocked issue).
+#   agent-state report [DIR]    Prints the report for DIR (default: cwd).
+#
+# Hooks read the event JSON on stdin. Every hook exits 0 on internal errors,
+# because a broken report must never stop a session.
+set -uo pipefail
+
+state_root="${AGENT_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/agent-state}"
+blocking_labels='["needs-human","blocked"]'
+
+# The gh account depends on the directory. Hooks do not run the fish hook that
+# normally sets GH_CONFIG_DIR, so pick it from the path the same way.
+gh_config_dir() {
+  case "$1/" in
+    "$HOME/workspace/personal/"*) echo "$HOME/.config/gh-scalvert" ;;
+    *) echo "${GH_WORK_CONFIG_DIR:-$HOME/.config/gh-work}" ;;
+  esac
+}
+
+session_dir() {
+  local dir="$state_root/sessions/$1"
+  mkdir -p "$dir"
+  echo "$dir"
+}
+
+# Prints "owner/name" for a github.com origin, nothing otherwise.
+github_slug() {
+  local url
+  url="$(git -C "$1" remote get-url origin 2>/dev/null)" || return 0
+  if [[ "$url" =~ github\.com[:/]([^/]+)/([^/]+)$ ]]; then
+    echo "${BASH_REMATCH[1]}/${BASH_REMATCH[2]%.git}"
+  fi
+}
+
+github_json() {
+  local dir="$1" slug="$2"
+  local query='query($owner:String!,$name:String!,$q:String!){
+    viewer{login}
+    repository(owner:$owner,name:$name){
+      defaultBranchRef{name target{... on Commit{oid statusCheckRollup{state}}}}
+      issues(states:OPEN,labels:'"$blocking_labels"',first:20){nodes{number title labels(first:5){nodes{name}}}}
+    }
+    search(query:$q,type:ISSUE,first:20){nodes{... on PullRequest{
+      number title headRefName isDraft reviewDecision mergeable headRefOid
+      commits(last:1){nodes{commit{statusCheckRollup{state}}}}
+    }}}
+  }'
+  GH_CONFIG_DIR="$(gh_config_dir "$dir")" gh api graphql \
+    -f query="$query" -F owner="${slug%/*}" -F name="${slug#*/}" \
+    -f q="repo:$slug is:pr is:open author:@me" 2>/dev/null
+}
+
+# Prints one JSON object with everything the report and the stop check need.
+snapshot() {
+  local dir="$1"
+  local top branch dirty slug gh='null' contains='null' default_sha
+  top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" || { echo 'null'; return; }
+  branch="$(git -C "$top" symbolic-ref --quiet --short HEAD 2>/dev/null || echo "detached at $(git -C "$top" rev-parse --short HEAD)")"
+  dirty="$(git -C "$top" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+  slug="$(github_slug "$top")"
+  if [[ -n "$slug" ]] && command -v gh >/dev/null; then
+    gh="$(github_json "$top" "$slug")" || gh='null'
+    [[ -n "$gh" ]] || gh='null'
+    default_sha="$(jq -r '.data.repository.defaultBranchRef.target.oid // empty' <<<"$gh" 2>/dev/null)"
+    if [[ -n "$default_sha" ]]; then
+      if git -C "$top" merge-base --is-ancestor "$default_sha" HEAD 2>/dev/null; then
+        contains=true
+      else
+        contains=false
+      fi
+    fi
+  fi
+  jq -n --arg top "$top" --arg branch "$branch" --argjson dirty "$dirty" \
+    --arg slug "$slug" --argjson gh "$gh" --argjson contains "$contains" '
+    ($gh.data // null) as $d
+    | {
+        top: $top, branch: $branch, dirty: $dirty, slug: $slug,
+        github: ($d != null),
+        default: (if $d then {
+          name: $d.repository.defaultBranchRef.name,
+          sha: $d.repository.defaultBranchRef.target.oid,
+          ci: ($d.repository.defaultBranchRef.target.statusCheckRollup.state // "NONE"),
+          contained: $contains
+        } else null end),
+        prs: (if $d then [$d.search.nodes[] | select(.number) | {
+          number, title, branch: .headRefName, draft: .isDraft,
+          review: (.reviewDecision // "NONE"), mergeable, sha: .headRefOid,
+          ci: (.commits.nodes[0].commit.statusCheckRollup.state // "NONE")
+        }] else [] end),
+        blocked: (if $d then [$d.repository.issues.nodes[] | {
+          number, title, labels: [.labels.nodes[].name]
+        }] else [] end)
+      }'
+}
+
+render() {
+  jq -r --arg now "$(date '+%Y-%m-%d %H:%M')" '
+    def short: .[0:7];
+    def failing: . == "FAILURE" or . == "ERROR";
+    if . == null then empty else
+    "Live state of \(if .slug != "" then .slug else .top end), read from git and GitHub at \($now). It is newer than any summary or memory in this conversation; where they disagree, this is right.",
+    "- Checkout: \(.top) on \(.branch), \(.dirty) uncommitted file(s)."
+      + (if .default and .default.contained == false then " HEAD does not include \(.default.name)@\(.default.sha | short)." else "" end),
+    (if .default then "- \(.default.name) at \(.default.sha | short): CI \(.default.ci | ascii_downcase)." else empty end),
+    (if .github then
+      (if (.prs | length) == 0 then "- Your open pull requests: none."
+       else "- Your open pull requests:", (.prs[] |
+         "  - #\(.number) \(.title) [\(.branch)]: CI \(if .ci | failing then "FAILING" else (.ci | ascii_downcase) end), review \(.review | ascii_downcase), \(.mergeable | ascii_downcase)\(if .draft then ", draft" else "" end).")
+       end),
+      (if (.blocked | length) == 0 then empty
+       else "- Issues waiting on a person:", (.blocked[] | "  - #\(.number) \(.title) [\(.labels | join(", "))]")
+       end)
+     elif .slug == "" then "- No github.com remote, so no pull request or issue state."
+     else "- GitHub state unavailable (gh failed); do not assume pull requests or CI are fine." end)
+    end'
+}
+
+# One line per fact the stop check tracks. A fact changes identity when its
+# subject changes, so a new failing commit is a new fact.
+facts() {
+  jq -r '
+    def failing: . == "FAILURE" or . == "ERROR";
+    if . == null then empty else
+    (if .default and (.default.ci | failing) then "default-ci-failing \(.default.sha)" else empty end),
+    (.prs[] | select(.ci | failing) | "pr-ci-failing #\(.number) \(.sha)"),
+    (.prs[] | select(.mergeable == "CONFLICTING") | "pr-conflicting #\(.number) \(.sha)"),
+    (.blocked[] | "issue-blocked #\(.number)")
+    end'
+}
+
+read_event() {
+  if [[ -t 0 ]]; then echo '{}'; else cat; fi
+}
+
+cmd_report() {
+  local dir="${1:-$PWD}"
+  snapshot "$dir" | render
+}
+
+cmd_session_start() {
+  local event sid cwd snap dir
+  event="$(read_event)"
+  sid="$(jq -r '.session_id // empty' <<<"$event")"
+  cwd="$(jq -r '.cwd // empty' <<<"$event")"
+  snap="$(snapshot "${cwd:-$PWD}")"
+  [[ "$snap" != "null" ]] || return 0
+  if [[ -n "$sid" ]]; then
+    dir="$(session_dir "$sid")"
+    facts <<<"$snap" >>"$dir/seen"
+  fi
+  render <<<"$snap"
+}
+
+cmd_stop() {
+  local event sid cwd snap dir new reason
+  event="$(read_event)"
+  [[ "$(jq -r '.stop_hook_active // false' <<<"$event")" == "true" ]] && return 0
+  sid="$(jq -r '.session_id // empty' <<<"$event")"
+  cwd="$(jq -r '.cwd // empty' <<<"$event")"
+  [[ -n "$sid" ]] || return 0
+  snap="$(snapshot "${cwd:-$PWD}")"
+  [[ "$snap" != "null" ]] || return 0
+  dir="$(session_dir "$sid")"
+  touch "$dir/seen"
+  new="$(facts <<<"$snap" | grep -vxF -f "$dir/seen" || true)"
+  [[ -n "$new" ]] || return 0
+  printf '%s\n' "$new" >>"$dir/seen"
+  reason="$(
+    echo "Before you finish this turn: the repository state changed since you last saw it."
+    echo "$new" | sed 's/^/  new: /'
+    echo
+    render <<<"$snap"
+    echo
+    echo "Check each new item against its source (the PR checks or the issue). Then fix it or tell the user plainly what it is and what it means for the work. Do not report the work as done or on track while one of these is unexplained."
+  )"
+  jq -n --arg reason "$reason" '{decision: "block", reason: $reason}'
+}
+
+main() {
+  local sub="${1:-report}"
+  shift || true
+  case "$sub" in
+    report) cmd_report "$@" ;;
+    session-start) cmd_session_start ;;
+    stop) cmd_stop ;;
+    *) echo "usage: agent-state <report [dir]|session-start|stop>" >&2; return 2 ;;
+  esac
+}
+
+if [[ "${1:-}" == "report" || "${1:-}" == "" ]]; then
+  main "$@"
+else
+  main "$@" || true
+  exit 0
+fi

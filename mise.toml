@@ -187,6 +187,10 @@ run = "./scripts/ai-stack install-instructions"
 description = "Install generated global agent instructions with backups"
 run = "./scripts/ai-stack install-instructions --apply"
 
+[tasks."ai:test:agent-state"]
+description = "Test the agent-state plugin's hook script with a stub gh and temporary state"
+run = "./packages/ai/plugins/agent-state/scripts/agent-state.test.sh"
+
 [tasks."ai:generate:commands"]
 description = "Generate client command shims from canonical AI command specs"
 run = "./scripts/ai-stack generate-commands"
