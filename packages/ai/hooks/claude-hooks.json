@@ -1,0 +1,19 @@
+{
+  "SessionStart": [
+    {
+      "matcher": "startup|resume|compact|clear",
+      "hooks": [{ "type": "command", "command": "@HOOK@ session-start", "timeout": 30 }]
+    }
+  ],
+  "Stop": [
+    {
+      "hooks": [{ "type": "command", "command": "@HOOK@ stop", "timeout": 30 }]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "Bash|mcp__terminal__run_in_terminal",
+      "hooks": [{ "type": "command", "command": "@HOOK@ record-job", "timeout": 10 }]
+    }
+  ]
+}

@@ -69,7 +69,7 @@ run = "./scripts/nvim update"
 
 [tasks."ai:install"]
 description = "Install personal AI stack links and global instructions, and validate configuration"
-depends = ["ai:validate", "ai:install:instructions"]
+depends = ["ai:validate", "ai:install:instructions", "ai:install:hooks"]
 
 [tasks."ai:validate"]
 description = "Validate personal AI stack configuration"
@@ -186,6 +186,26 @@ run = "./scripts/ai-stack install-instructions"
 [tasks."ai:install:instructions"]
 description = "Install generated global agent instructions with backups"
 run = "./scripts/ai-stack install-instructions --apply"
+
+[tasks."ai:diff:hooks"]
+description = "Compare the installed agent-state hook and its Claude settings entries with the source"
+run = "./scripts/ai-stack diff-hooks"
+
+[tasks."ai:check:hooks"]
+description = "Fail when the installed agent-state hook drifts from packages/ai/hooks"
+run = "./scripts/ai-stack diff-hooks --check"
+
+[tasks."ai:install:hooks:dry-run"]
+description = "Preview installing the agent-state hook into Claude Code"
+run = "./scripts/ai-stack install-hooks"
+
+[tasks."ai:install:hooks"]
+description = "Install the agent-state hook into Claude Code with backups"
+run = "./scripts/ai-stack install-hooks --apply"
+
+[tasks."ai:test:hooks"]
+description = "Test the agent-state hook with a stub gh and temporary state"
+run = "./packages/ai/hooks/agent-state.test.sh"
 
 [tasks."ai:generate:commands"]
 description = "Generate client command shims from canonical AI command specs"

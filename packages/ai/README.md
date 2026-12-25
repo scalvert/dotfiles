@@ -23,6 +23,7 @@ packages/ai/
   skills.json         # Every agent skill and plugin to install (scripts/skills)
   commands/           # Canonical command specs for generated client shims
   generated/          # Generated per-client artifacts, reviewed before install
+  hooks/              # Claude Code hooks that report live repo state
   instructions/       # Global agent instructions (one source for every client)
   mcp/servers.json    # Public-safe shared stdio MCP catalog
   prompts/            # Reusable prompt source material
@@ -73,6 +74,16 @@ Installs back up the files they replace under
 Language defaults live in `instructions/languages/`, one file per language. The
 global instructions tell an agent to read the file for a language before it
 writes code in it. See `instructions/languages/README.md` to add one.
+
+## Agent Hooks
+
+`hooks/agent-state` gives Claude Code the live state of the repository it works in at session start, after compaction and before each turn ends, and blocks the end of a turn once for each new failure. See `hooks/README.md`.
+
+```bash
+mise run ai:install:hooks:dry-run
+mise run ai:install:hooks
+mise run ai:check:hooks
+```
 
 ## Completion Audit
 

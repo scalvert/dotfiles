@@ -5,7 +5,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ai_dir="$repo_root/packages/ai"
 
 usage() {
-  echo "usage: scripts/ai-stack <validate|doctor|completion-audit|bootstrap-verify|bootstrap-verify-preflight|bootstrap-verification-plan|inventory|live-inventory|review|report|snapshot-skills|skill-drift|feedback|usage|usage-report|prompt-plan|archive-plan|generate-commands|diff-commands|install-commands|generate-instructions|diff-instructions|install-instructions|reset-commands|reset|generate-mcp|diff-mcp|sync-mcp> [--apply|--strict]"
+  echo "usage: scripts/ai-stack <validate|doctor|completion-audit|bootstrap-verify|bootstrap-verify-preflight|bootstrap-verification-plan|inventory|live-inventory|review|report|snapshot-skills|skill-drift|feedback|usage|usage-report|prompt-plan|archive-plan|generate-commands|diff-commands|install-commands|generate-instructions|diff-instructions|install-instructions|diff-hooks|install-hooks|reset-commands|reset|generate-mcp|diff-mcp|sync-mcp> [--apply|--strict]"
 }
 
 validate() {
@@ -1649,6 +1649,99 @@ install_instructions() {
   fi
 }
 
+claude_home() {
+  echo "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+}
+
+# Prints ~/.claude/settings.json with the agent-state hook entries replaced by
+# the ones in packages/ai/hooks/claude-hooks.json. Entries are recognized by
+# the hook script path, so other hooks in the same events are kept as they are.
+render_hook_settings() {
+  local settings="$1" hook="$2"
+  local current='{}'
+  [[ -f "$settings" ]] && current="$(cat "$settings")"
+  jq --arg hook "$hook" --argjson want "$(cat "$ai_dir/hooks/claude-hooks.json")" '
+    def ours: any(.hooks[]?; (.command // "") | contains("/hooks/agent-state "));
+    ($want | walk(if type == "string" then gsub("@HOOK@"; $hook) else . end)) as $want
+    | .hooks //= {}
+    | reduce ($want | to_entries[]) as $e (.;
+        .hooks[$e.key] = ([(.hooks[$e.key] // [])[] | select(ours | not)] + $e.value))
+  ' <<<"$current"
+}
+
+# Compares the installed agent-state hook and its settings entries with the
+# source. With --check, exits 1 when they differ.
+diff_hooks() {
+  local check="no"
+  [[ "${1:-}" == "--check" ]] && check="yes"
+
+  local home live_hook settings expected drift=0
+  home="$(claude_home)"
+  live_hook="$home/hooks/agent-state"
+  settings="$home/settings.json"
+
+  echo "claude: $live_hook"
+  if [[ ! -f "$live_hook" ]]; then
+    echo "  missing"
+    drift=1
+  elif cmp -s "$ai_dir/hooks/agent-state" "$live_hook"; then
+    echo "  unchanged"
+  else
+    echo "  differs"
+    drift=1
+  fi
+
+  expected="$(render_hook_settings "$settings" "$live_hook")"
+  echo "claude: $settings hooks"
+  if [[ -f "$settings" ]] && [[ "$(jq -S . "$settings")" == "$(jq -S . <<<"$expected")" ]]; then
+    echo "  unchanged"
+  else
+    echo "  differs"
+    [[ "$check" == "yes" ]] || diff -u <(jq -S .hooks "$settings" 2>/dev/null) <(jq -S .hooks <<<"$expected") || true
+    drift=1
+  fi
+
+  if [[ "$check" == "yes" && "$drift" -ne 0 ]]; then
+    echo
+    echo "Agent hooks drifted. Run: mise run ai:install:hooks"
+    exit 1
+  fi
+}
+
+install_hooks() {
+  local mode="dry-run"
+  is_apply "${1:-}" && mode="apply"
+
+  local home live_hook settings expected backup_root
+  home="$(claude_home)"
+  live_hook="$home/hooks/agent-state"
+  settings="$home/settings.json"
+  backup_root="$(state_home)/backups/hooks/$(timestamp)"
+  expected="$(render_hook_settings "$settings" "$live_hook")"
+
+  echo "Agent hooks install ($mode)"
+  echo
+
+  if [[ "$mode" == "dry-run" ]]; then
+    diff_hooks || true
+    echo
+    echo "Dry run only. Re-run with --apply to write the live files."
+    return
+  fi
+
+  mkdir -p "$home/hooks" "$backup_root"
+  [[ -f "$live_hook" ]] && cp "$live_hook" "$backup_root/agent-state"
+  [[ -f "$settings" ]] && cp "$settings" "$backup_root/settings.json"
+  cp "$ai_dir/hooks/agent-state" "$live_hook"
+  chmod +x "$live_hook"
+  printf '%s\n' "$expected" > "$settings.tmp"
+  mv "$settings.tmp" "$settings"
+  echo "claude: installed $live_hook"
+  echo "claude: updated hooks in $settings"
+  echo
+  echo "Backups: $backup_root"
+}
+
 install_commands() {
   local mode="dry-run"
   if is_apply "${1:-}"; then
@@ -2154,6 +2247,12 @@ case "${1:-}" in
     ;;
   install-commands)
     install_commands "${2:-}"
+    ;;
+  diff-hooks)
+    diff_hooks "${2:-}"
+    ;;
+  install-hooks)
+    install_hooks "${2:-}"
     ;;
   reset-commands)
     reset_commands "${2:-}"
