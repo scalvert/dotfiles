@@ -92,10 +92,10 @@ Text that someone else will read must sound like me, not like a model.
 ### Language preferences
 
 My defaults for each language are in `~/.config/ai/instructions/languages/`, one
-file per language, for example `typescript.md`. Before you write code in a
-language, read its file if there is one. The defaults apply to new projects and
-to choices a repo has not made yet. An existing repo's tools and patterns come
-first.
+file per language, for example `typescript.md`. Before you write code or set
+up tooling in a language, read its file if there is one. The defaults apply to
+new projects and to choices a repo has not made yet. An existing repo's tools
+and patterns come first.
 
 ## Working in repos
 
@@ -107,6 +107,10 @@ first.
   discard changes you did not make.
 - Name branches for the change, for example `fix/stale-cache`. Do not add a tool
   prefix such as `claude/` or `codex/`.
+- Before you set up or change a repo's tooling, CI or release process, read
+  how my most recently updated repos in the same language do it, and copy that
+  with `apply-repo-standards`. My setup is deliberate, and an improvised one has
+  to be torn out and redone.
 - Follow the repo's `AGENTS.md`, including its "Ask first" and "Never"
   sections. They override these defaults.
 - Open pull requests as drafts. I merge them unless the repo's rules say

@@ -43,7 +43,11 @@
       "Bash(source:*)",
       "Bash(make:*)"
     ],
-    "deny": []
+    "deny": [
+      "Bash(npm login:*)",
+      "Bash(npm publish:*)",
+      "Bash(npm version:*)"
+    ]
   },
   "mcpServers": {
     "fetch": {
