@@ -113,6 +113,11 @@ and patterns come first.
   how my most recently updated repos in the same language do it, and copy that
   with `apply-repo-standards`. My setup is deliberate, and an improvised one has
   to be torn out and redone.
+- Write every commit message and pull request title as a conventional commit:
+  a type, an optional scope, and a lowercase imperative description, such as
+  `feat: add the threads command` or `chore(factory): retry before alerting`.
+  A squash merge turns the pull request title into the commit on the default
+  branch, and the changelog lists it.
 - Follow the repo's `AGENTS.md`, including its "Ask first" and "Never"
   sections. They override these defaults.
 - Open pull requests as drafts. I merge them unless the repo's rules say
