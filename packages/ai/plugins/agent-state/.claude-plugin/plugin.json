@@ -1,0 +1,10 @@
+{
+  "name": "agent-state",
+  "version": "0.1.0",
+  "description": "Gives Claude Code the live state of the current repository from git and GitHub at session start and after compaction, and blocks the end of a turn once for each new failure.",
+  "author": {
+    "name": "Steve Calvert",
+    "url": "https://github.com/scalvert"
+  },
+  "repository": "https://github.com/scalvert/dotfiles"
+}

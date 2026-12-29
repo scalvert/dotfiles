@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "scalvert-dotfiles",
+  "description": "Personal Claude Code plugins kept with these dotfiles.",
+  "owner": {
+    "name": "Steve Calvert",
+    "url": "https://github.com/scalvert"
+  },
+  "plugins": [
+    {
+      "name": "agent-state",
+      "source": "./packages/ai/plugins/agent-state",
+      "description": "Gives Claude Code the live state of the current repository from git and GitHub at session start and after compaction, and blocks the end of a turn once for each new failure."
+    }
+  ]
+}
