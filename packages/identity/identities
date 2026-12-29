@@ -1,0 +1,13 @@
+# Identities, one per line: name|root|git config|gh config dir
+#
+# Every process that runs under a root gets that identity: git through an
+# includeIf in ~/.gitconfig-identities, and gh through GH_CONFIG_DIR in a
+# mise.toml at the root, which mise activate (in a shell) and mise exec (in a
+# service) both read. The entry whose root is * is the default everywhere else.
+# Its git identity stays in ~/.gitconfig.local, so its git config is -.
+#
+# A machine changes or adds entries in identities.local, in this directory and
+# not tracked. An entry there replaces the entry here with the same name.
+# Apply with: mise run identity:install
+work|*|-|~/.config/gh-work
+personal|~/workspace/personal|~/.gitconfig-personal|~/.config/gh-scalvert

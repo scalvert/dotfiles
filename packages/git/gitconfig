@@ -120,10 +120,11 @@
 [include]
 	path = ./.gitconfig.local
 
-# Personal identity, scoped to ~/workspace/personal/ — the directory-based
-# work/personal split. Mirrors the gh GH_CONFIG_DIR hook in fish conf.d.
-[includeIf "gitdir/i:~/workspace/personal/"]
-	path = ~/.gitconfig-personal
+# Identities by directory: one includeIf per root in packages/identity/identities,
+# written by scripts/identity. It comes after .gitconfig.local so a root's
+# identity replaces the default one.
+[include]
+	path = ~/.gitconfig-identities
 [git-town]
 	perennial-branches = master
 	sync-perennial-strategy = rebase
