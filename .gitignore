@@ -3,6 +3,9 @@ target/
 packages/nvim/lua/local_nvim
 !.lazy.lua
 /packages/mise/config.local.toml
+# Written by scripts/identity
+/packages/mise/conf.d/identity.toml
+/packages/identity/identities.local
 
 
 # Local fish config with secrets

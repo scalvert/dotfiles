@@ -8,6 +8,7 @@ phases=(
   system:install
   shell:set-default
   dotfiles:install
+  identity:install
   ai:install
   stack:install
   ai:skills:install

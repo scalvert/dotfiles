@@ -59,6 +59,14 @@ description = "Install dotfiles"
 run = "./scripts/dotfiles install"
 alias = "dot:install"
 
+[tasks."identity:install"]
+description = "Apply the identities in packages/identity/identities by directory (git includeIf, gh via mise)"
+run = "./scripts/identity install --apply"
+
+[tasks."identity:test"]
+description = "Test scripts/identity with a temporary HOME"
+run = "./scripts/identity.test.sh"
+
 [tasks."nvim:restore"]
 description = "Restore Neovim plugins from lazy-lock.json"
 run = "./scripts/nvim restore"
