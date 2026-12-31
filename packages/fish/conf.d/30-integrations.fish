@@ -13,7 +13,16 @@ end
 
 # mise (polyglot runtime manager)
 if command -v mise >/dev/null
-    mise activate fish | source
+    # `mise activate` sets PATH once and updates it from the prompt hook, which
+    # a non-interactive shell never runs. Apps that copy a login shell's
+    # environment, such as agent shells, would then keep the tools of the
+    # directory the copy was made in. Shims pick each tool's version from the
+    # directory a command runs in.
+    if status is-interactive
+        mise activate fish | source
+    else
+        mise activate fish --shims | source
+    end
 end
 
 # direnv
